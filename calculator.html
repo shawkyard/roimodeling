@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty ROI Calculator — ROI Modeling</title>
+<meta name="description" content="Model a loyalty program's ROI from your own numbers: channels, assumptions, full costs, an executive ROI analysis and a five-year outlook.">
+<meta property="og:image" content="https://roimodeling.com/assets/og.png">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+body{background:var(--off);padding-bottom:76px}
+.setup .brandin input{background:var(--k3);border-color:var(--kl);color:#fff}
+.apphead{padding:46px 0 40px;overflow:hidden}
+.apphead .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:center}
+.apphead h1{font-size:clamp(38px,4.6vw,60px)}
+.apphead .lede{color:var(--mutd);margin-top:14px}
+.setup{background:var(--k2);border:1px solid var(--kl);border-radius:22px;padding:22px}
+.setup .lab{font:700 12px var(--sans);letter-spacing:.08em;color:rgba(244,241,236,.55);text-transform:uppercase;margin:0 0 10px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.mode{min-height:64px;border-radius:14px;border:1.5px solid var(--kl);background:var(--k3);color:var(--cream);font:700 15px var(--sans);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.mode small{font-weight:500;font-size:12px;opacity:.65}
+.mode.on{border-color:var(--o);background:linear-gradient(160deg,rgba(255,176,97,.25),rgba(255,106,0,.18));box-shadow:0 0 0 1px var(--o),0 12px 26px -12px rgba(255,90,0,.7)}
+.chs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chk{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 14px;border-radius:12px;border:1.5px solid var(--kl);background:var(--k3);color:var(--cream);font-size:15px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--o);min-height:0}
+.brandin{margin-top:14px}
+.brandin input{background:var(--k3);border-color:var(--kl);color:#fff}
+/* tabs */
+.tabs{position:sticky;top:72px;z-index:20;background:rgba(250,248,245,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+.tab{display:flex;align-items:center;gap:10px;flex:none;min-height:46px;padding:0 16px 0 8px;border-radius:999px;border:0;background:transparent;font:700 15px var(--sans);color:var(--mut);cursor:pointer}
+.tab i{font-style:normal;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:700 15px var(--serif);background:#ECE7E0;color:var(--mut)}
+.tab.on{background:#fff;color:var(--k);box-shadow:0 6px 16px -10px rgba(0,0,0,.3)}
+.tab.on i,.tab.done i{color:#fff;background:linear-gradient(160deg,#FFB061,var(--o) 50%,var(--o3));box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+/* body */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding:34px 0 140px;align-items:start}
+.panel{display:none}.panel.on{display:block}
+.ph2{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.ph2 small{display:block;font:700 13px var(--sans);color:var(--o);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.ph2 h2{font-size:clamp(30px,3.2vw,42px)}
+.ph2 p{margin:8px 0 0;color:var(--mut)}
+.box{padding:26px;margin-bottom:18px}
+.box h3{font-size:22px;margin-bottom:16px}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.f label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:#3a3732;margin-bottom:6px}
+.f label span{font-weight:500;color:#9a958d}
+.f input,.f select,.brandin input{width:100%;font:16px var(--sans);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:48px;background:var(--off);color:var(--k)}
+.f input:focus{border-color:var(--o);outline:none;box-shadow:0 0 0 3px rgba(255,106,0,.15)}
+.f .pre{position:relative}.f .pre b{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#9a958d;font-weight:500}.f .pre input{padding-left:26px}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px;cursor:pointer}
+.toggle input{width:18px;height:18px;accent-color:var(--o);min-height:0}
+.chname{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.chname h3{margin:0;color:var(--o)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{padding:20px 22px;border-radius:18px;background:#fff;border:1.5px solid var(--line)}
+.tile .t{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mut);gap:8px}
+.tile .t em{font-style:normal;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#FFF0E3;color:var(--o3)}
+.tile b{display:block;font:700 clamp(28px,2.6vw,36px)/1.1 var(--serif);margin-top:10px;white-space:nowrap}
+.tile.hl{background:var(--k);border-color:var(--k);color:#fff}.tile.hl .t{color:rgba(255,255,255,.65)}.tile.hl b{color:var(--o)}
+.warn{display:none;margin-top:14px;padding:16px 20px;border-radius:16px;background:#FFF4E6;border:1.5px solid #FFC88F;color:#6B3A00}
+.warn b{display:block;font-size:16px;margin-bottom:2px}
+.err{display:none;margin-bottom:16px;padding:14px 18px;border-radius:14px;background:#FDEDEA;border:1.5px solid #F3B5A8;color:#8A2400;font-size:15px}
+/* sliders */
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.preset{padding:16px 18px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;cursor:pointer;font:700 16px var(--sans);color:var(--k)}
+.preset small{display:block;font-weight:500;font-size:14px;color:var(--mut);margin-top:3px}
+.preset.on{color:#fff;border-color:transparent;background:linear-gradient(160deg,#FFB061,var(--o) 50%,var(--o3));box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 14px 24px -12px rgba(255,90,0,.7)}
+.preset.on small{color:rgba(255,255,255,.85)}
+.sliders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px}
+.sl .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sl .top label{font-weight:700;font-size:16px}
+.sl .top output{font:700 34px/1 var(--serif);color:var(--o);white-space:nowrap}
+.sl .top output small{font:600 14px var(--sans);color:var(--mut);margin-left:6px}
+.sl .rng{display:flex;justify-content:space-between;font-size:13px;color:#9a958d;margin-top:4px}
+.sl .hint{font-size:13px;color:var(--mut);margin-top:4px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:12px 0 0;padding:0;border:0;min-height:0}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--o3),var(--o) var(--p),#E7E1D8 var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:6px;background:linear-gradient(90deg,var(--o3),var(--o) var(--p),#E7E1D8 var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFE2C7 45%,#FF9433);border:3px solid var(--o);box-shadow:0 6px 14px -4px rgba(255,90,0,.7)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#FFE2C7 45%,#FF9433);border:3px solid var(--o)}
+.funnel{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;margin-top:8px}
+.funnel .arr{font-size:22px;color:#c4bdb2}
+.lines{margin-top:18px;border-radius:18px;background:var(--off);border:1.5px solid var(--line);padding:6px 22px}
+.lines div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:16px}
+.lines div:last-child{border:0;font-weight:700}
+.lines b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.lines .big b{font:700 26px var(--serif);color:var(--o)}
+.cost{padding:18px 20px;border-radius:18px;border:1.5px solid var(--line);background:#fff;margin-bottom:12px}
+.cost .top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.cost .top .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FFF0E3;color:var(--o3);font-weight:700;flex:none}
+.cost .top div{flex:1}.cost .top strong{display:block;font-size:16px}.cost .top span{font-size:14px;color:var(--mut)}
+.cost .top output{text-align:right;font:700 26px/1 var(--serif);white-space:nowrap}.cost .top output small{display:block;font:700 14px var(--sans);color:var(--o3);margin-top:4px}
+.invest{padding:24px 26px;border-radius:20px;background:var(--k);color:#fff;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end}
+.invest small{display:block;font-size:13px;color:rgba(255,255,255,.6);margin-bottom:6px}
+.invest b{font:700 26px var(--serif);white-space:nowrap}.invest .tot b{font-size:34px;color:var(--o)}
+/* results */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.kpi{padding:22px;border-radius:20px;background:var(--k);color:#fff;position:relative;overflow:hidden}
+.kpi:after{content:'';position:absolute;right:-40px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(255,106,0,.35),transparent 65%)}
+.kpi small{display:block;font:700 12px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.kpi b{display:block;font:700 clamp(30px,2.8vw,42px)/1.05 var(--serif);margin:12px 0 6px;white-space:nowrap}
+.kpi span{font-size:13px;color:rgba(255,255,255,.6)}
+.kpi.o b{color:var(--o)}
+.verdict{display:flex;gap:18px;align-items:center;padding:20px 24px;border-radius:20px;margin:16px 0}
+.verdict .vp{flex:none;font:700 22px var(--serif);padding:10px 20px;border-radius:14px;color:#fff;background:linear-gradient(160deg,#FFB061,var(--o) 50%,var(--o3));box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.verdict.mid .vp{background:var(--k)}.verdict.no .vp{background:var(--neg);box-shadow:none}
+.verdict p{margin:0;font-size:16px}
+.guard{display:none;padding:16px 20px;border-radius:16px;background:#FFF4E6;border:1.5px solid #FFC88F;color:#6B3A00;margin-bottom:14px}
+.guard button{margin-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:700;border-bottom:0;background:var(--off)}
+.meth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.meth div{padding:18px;border-radius:16px;background:var(--off);border:1.5px solid var(--line);font-size:14px;color:var(--mut)}
+.meth b{display:block;font:700 24px var(--serif);color:var(--k);margin:6px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+/* chart */
+.fig{position:relative;height:320px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:18px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+/* sidebar */
+.side{position:sticky;top:150px}
+.ladder{padding:22px;background:var(--k);color:#fff;border-radius:22px}
+.ladder h3{font-size:22px}
+.ladder p{font-size:14px;color:rgba(255,255,255,.65);margin:6px 0 14px}
+.ladder input{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--kl);background:var(--k3);color:#fff;padding:10px 12px;font:15px var(--sans);margin-bottom:12px}
+.prog{height:8px;border-radius:6px;background:var(--kl);overflow:hidden;margin-bottom:6px}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--o3),var(--o2));transition:width .3s}
+.progt{font-size:13px;color:rgba(255,255,255,.65);margin-bottom:12px}
+.rg{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:6px 8px;border-radius:12px;border:0;background:transparent;color:rgba(255,255,255,.8);font:500 14px var(--sans);cursor:pointer;text-align:left}
+.rg:hover{background:var(--k3)}
+.rg i{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font:700 13px var(--serif);font-style:normal;background:var(--k3);border:1px solid var(--kl);color:rgba(255,255,255,.6)}
+.rg.ok{color:#fff}.rg.ok i{background:linear-gradient(160deg,#FFB061,var(--o) 50%,var(--o3));border-color:transparent;color:#fff}
+.rg .ph{margin-left:auto;font-size:11px;color:rgba(255,255,255,.4)}
+.ladder .q{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(255,106,0,.12);border:1px solid rgba(255,106,0,.35);font:600 15px/1.3 var(--serif);color:var(--o2)}
+.est{display:none}
+.outreach .ladderbox{display:none}.outreach .est{display:block}
+.copy{position:relative}
+.copy pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.55 var(--sans);background:var(--off);border:1.5px solid var(--line);border-radius:14px;padding:18px;margin:0 0 10px}
+/* live bar */
+.live{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,11,13,.94);backdrop-filter:blur(12px);color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+.live .wrap{display:flex;align-items:center;gap:26px;min-height:76px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+.live div small{display:block;font-size:12px;color:rgba(255,255,255,.55)}
+.live div b{font:700 22px var(--serif);white-space:nowrap}
+.live .go{margin-left:auto;display:flex;gap:10px;align-items:center}
+.vpill{font:700 13px var(--sans);padding:6px 12px;border-radius:999px;color:#fff;background:linear-gradient(160deg,#FFB061,var(--o) 50%,var(--o3))}
+.vpill.mid{background:#3a3a40}.vpill.no{background:var(--neg)}
+.navbtns{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+/* embed */
+.embed .nav,.embed .foot,.embed .apphead .lede{display:none}
+.embed .tabs{top:0}.embed .side{top:80px}
+.powered{display:none;text-align:center;font-size:13px;color:var(--mut);padding:10px}.embed .powered{display:block}
+/* print report */
+#report{display:none}
+@media print{
+  body{background:#fff}
+  body>*:not(#report){display:none!important}
+  #report{display:block;font-size:12px;color:#000}
+  #report h1{font-size:30px}#report h2{font-size:18px;margin:18px 0 8px}
+  #report .kpis{grid-template-columns:repeat(4,1fr)}#report .kpi{padding:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #report .kpi b{font-size:22px}
+  #report table{font-size:11px}#report th,#report td{padding:5px 6px}
+  @page{margin:14mm}
+}
+@media(max-width:1060px){.main{grid-template-columns:minmax(0,1fr)}.side{position:static}.ladder .list{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.apphead .grid{grid-template-columns:minmax(0,1fr)}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis,.invest{grid-template-columns:repeat(2,minmax(0,1fr))}.cols,.meth{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles,.presets,.sliders{grid-template-columns:minmax(0,1fr)}.funnel{grid-template-columns:minmax(0,1fr)}.funnel .arr{display:none}.ladder .list{grid-template-columns:1fr}.live .wrap{gap:14px}.live div b{font-size:18px}.live .hidem{display:none}.box{padding:20px}.table-scroll{overflow-x:auto}}
+</style>
+</head>
+<body>
+<nav class="nav"><div class="wrap">
+  <a class="logo" href="index.html" aria-label="ROI Modeling home"><img src="assets/logo-dark.svg" alt="roimodeling.com"></a>
+  <div class="links"><a href="index.html#method">Method</a><a href="index.html#ways">Four ways</a><a href="index.html#licensing">Licensing</a><a href="index.html#contact">Contact</a></div>
+  <a class="btn pri sm cta" href="index.html#contact">Talk to Scott</a>
+  <button class="menu" aria-label="Menu"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h18M4 13h18M4 18h18"/></svg></button>
+</div></nav>
+
+<header class="dark apphead glow-tr"><div class="wrap grid">
+  <div>
+    <div class="eyebrow">Loyalty ROI Calculator</div>
+    <h1>Stop guessing. <span class="o">Start proving.</span></h1>
+    <p class="lede">Model the true incremental value of a loyalty program from the brand's own numbers: channels, assumptions, full costs, an executive ROI analysis and a five-year outlook.</p>
+  </div>
+  <div class="setup">
+    <p class="lab">Analysis mode</p>
+    <div class="modes">
+      <button class="mode" data-mode="deal">Active deal<small>Buyer approves every input</small></button>
+      <button class="mode" data-mode="outreach">Cold outreach<small>Preliminary, from public numbers</small></button>
+    </div>
+    <p class="lab">Revenue channels</p>
+    <div class="chs" id="chs"></div>
+    <div class="brandin f"><label for="brand" style="color:rgba(244,241,236,.7)">Brand or account name</label><input id="brand"></div>
+  </div>
+</div></header>
+
+<div class="tabs"><div class="wrap" id="tabs"></div></div>
+
+<div class="wrap main" id="app">
+  <div>
+    <div class="err" id="err"></div>
+
+    <section class="panel" data-p="1">
+      <div class="ph2"><div><small>Step 1 of 5</small><h2>Channel metrics</h2><p>Revenue, order value and purchase frequency for each channel. Rungs 1–3 and 8–9 of the ladder.</p></div></div>
+      <div id="chcards"></div>
+      <div class="box card">
+        <label class="toggle"><input type="checkbox" id="known"> I know the customer count</label>
+        <div class="f" id="knownWrap" style="display:none;max-width:320px;margin-top:12px"><label for="knownN">Total customers</label><input id="knownN" inputmode="numeric"></div>
+        <div class="tiles" style="margin-top:18px">
+          <div class="tile"><div class="t">Total revenue <em>Sum</em></div><b data-o="R"></b></div>
+          <div class="tile"><div class="t">Total orders <em>Calculated</em></div><b data-o="orders"></b></div>
+          <div class="tile hl"><div class="t">Total customers <em id="nTag">Est</em></div><b data-o="N"></b></div>
+        </div>
+        <div class="warn" id="small"><b>Small customer base</b>A customer base under 20,000 may result in fragile ROI. Consider whether loyalty is the right investment at this stage.</div>
+      </div>
+    </section>
+
+    <section class="panel" data-p="2">
+      <div class="ph2"><div><small>Step 2 of 5</small><h2>Loyalty assumptions</h2><p>Set enrollment, activity and lift. Rungs 4–7: ask “What number are you comfortable using?”</p></div></div>
+      <div class="box card">
+        <div class="presets" id="presets">
+          <button class="preset" data-e="20" data-a="40">Conservative<small>20% enroll · 40% active</small></button>
+          <button class="preset" data-e="30" data-a="50">Realistic<small>30% enroll · 50% active</small></button>
+          <button class="preset" data-e="45" data-a="65">Aggressive<small>45% enroll · 65% active</small></button>
+        </div>
+        <div class="sliders">
+          <div class="sl"><div class="top"><label for="enroll">Enrollment rate</label><output data-o="enroll"></output></div><input type="range" id="enroll" min="0" max="100" step="1"><div class="rng"><span>0%</span><span>100%</span></div></div>
+          <div class="sl"><div class="top"><label for="active">Active rate</label><output data-o="active"></output></div><input type="range" id="active" min="0" max="100" step="1"><div class="rng"><span>0%</span><span>100% of enrolled</span></div></div>
+          <div class="sl"><div class="top"><label for="la">AOV lift</label><output data-o="la"></output></div><input type="range" id="la" min="-50" max="200" step="1"><div class="rng"><span>−50%</span><span>+200%</span></div><div class="hint">Typical modeled range: 8–12%.</div></div>
+          <div class="sl"><div class="top"><label for="lf">Frequency lift</label><output data-o="lf"></output></div><input type="range" id="lf" min="-50" max="200" step="1"><div class="rng"><span>−50%</span><span>+200%</span></div><div class="hint">Typical modeled range: 8–12%.</div></div>
+        </div>
+      </div>
+      <div class="box card">
+        <h3>Program impact funnel</h3>
+        <div class="funnel">
+          <div class="tile"><div class="t">Total customers</div><b data-o="N"></b></div><span class="arr">→</span>
+          <div class="tile"><div class="t">Enrolled members</div><b data-o="enrolled"></b></div><span class="arr">→</span>
+          <div class="tile hl"><div class="t">Active members</div><b data-o="activeN"></b></div>
+        </div>
+        <div class="lines">
+          <div><span>AOV incremental revenue</span><b data-o="incA"></b></div>
+          <div><span>Frequency incremental revenue</span><b data-o="incF"></b></div>
+          <div class="big"><span>Gross incremental revenue <small style="font-weight:500;color:var(--mut)">· excludes compounding (conservative)</small></span><b data-o="I"></b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" data-p="3">
+      <div class="ph2"><div><small>Step 3 of 5</small><h2>Program cost structure</h2><p>Every cost, loaded up front. Rung 10. Credibility is protected in the cost column.</p></div></div>
+      <div class="box card">
+        <h3>Variable cost drivers</h3>
+        <div class="cost"><div class="top"><div class="ic">%</div><div><strong>Rewards as % of incremental revenue</strong><span>Program generosity (gross liability)</span></div><output><span data-o="rw"></span><small data-o="rwGross"></small></output></div><input type="range" id="rw" min="0" max="20" step=".5"><div class="sl"><div class="rng"><span>Low generosity</span><span>High generosity</span></div></div></div>
+        <div class="cost"><div class="top"><div class="ic">$</div><div><strong>Rewards margin %</strong><span>Net cost after margins and breakage</span></div><output><span data-o="rwm"></span><small data-o="rwNet"></small></output></div><input type="range" id="rwm" min="0" max="100" step="1"><div class="sl"><div class="rng"><span>High margin (points)</span><span>Cash equivalent</span></div></div></div>
+        <div class="cost"><div class="top"><div class="ic">↗</div><div><strong>Marketing reinvestment</strong><span>Ad spend as % of incremental revenue</span></div><output><span data-o="mkt"></span><small data-o="mktD"></small></output></div><input type="range" id="mkt" min="0" max="20" step=".5"></div>
+        <div class="cost"><div class="top"><div class="ic">◎</div><div><strong>Operational labor</strong><span>Staffing as % of incremental revenue</span></div><output><span data-o="lab"></span><small data-o="labD"></small></output></div><input type="range" id="lab" min="0" max="20" step=".5"></div>
+        <h3 style="margin-top:26px">Fixed costs</h3>
+        <div class="fields" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="f"><label for="saas">Annual SaaS platform</label><div class="pre"><b>$</b><input id="saas" inputmode="numeric" data-money></div></div>
+          <div class="f"><label for="impl">Implementation <span>one-time</span></label><div class="pre"><b>$</b><input id="impl" inputmode="numeric" data-money></div></div>
+          <div class="f"><label for="other">Other annual costs</label><div class="pre"><b>$</b><input id="other" inputmode="numeric" data-money></div></div>
+        </div>
+      </div>
+      <div class="invest">
+        <div><small>Total fixed (incl. implementation)</small><b data-o="fixedAll"></b></div>
+        <div><small>Variable ops (marketing + labor)</small><b data-o="ops"></b></div>
+        <div><small>Rewards liability (net)</small><b data-o="rwNet"></b></div>
+        <div class="tot"><small>Year-1 total cost of ownership</small><b data-o="C1"></b></div>
+      </div>
+    </section>
+
+    <section class="panel" data-p="4">
+      <div class="ph2"><div><small>Step 4 of 5 · analysis complete</small><h2>Executive ROI analysis</h2><p>Projected annual impact for <b data-o="brand"></b> at full run rate, based on the inputs above.</p></div>
+        <div class="actions"><button class="btn ghost sm" id="share">Copy share link</button><button class="btn pri sm" id="pdf">Download PDF</button></div></div>
+      <div class="guard" id="guard"><b>This result is unusually high.</b> Check that every cost is loaded and the margin is realistic before presenting it.<br><button class="btn ghost sm" id="ack">I've checked the inputs</button></div>
+      <div class="kpis">
+        <div class="kpi o"><small>Net value created</small><b data-o="net"></b><span>Annual, after every cost</span></div>
+        <div class="kpi"><small>ROI</small><b data-o="roi"></b><span>Net value ÷ year-1 cost</span></div>
+        <div class="kpi"><small>Payback period</small><b data-o="payback"></b><span>Year-1 cost ÷ monthly gross profit</span></div>
+        <div class="kpi"><small>Incremental gross profit</small><b data-o="P"></b><span>On <span data-o="I"></span> incremental revenue</span></div>
+      </div>
+      <div class="verdict card" id="verdict"><div class="vp" data-o="verdict"></div><p data-o="vtext"></p></div>
+      <div class="cols">
+        <div class="box card"><h3>Year-1 investment</h3><div class="table-scroll"><table><tbody id="inv"></tbody></table></div></div>
+        <div class="box card"><h3>Projected performance</h3><div class="table-scroll"><table><tbody id="perf"></tbody></table></div></div>
+      </div>
+      <div class="box card"><h3>Calculation methodology</h3>
+        <div class="meth">
+          <div>Incremental revenue<b data-o="I"></b>Active members × spend per customer × (AOV lift + frequency lift)</div>
+          <div>Gross profit − total cost<b data-o="netM"></b><span data-o="P"></span> gross profit − <span data-o="C1"></span> year-1 cost</div>
+          <div>Net value ÷ cost<b data-o="roi"></b>ROI on the full year-1 investment</div>
+        </div>
+        <p style="margin:16px 0 0;font-size:14px;color:var(--mut)" data-o="ladderline"></p>
+      </div>
+      <div class="navbtns"><span></span><button class="btn pri" data-go="5">Next: 5-year outlook →</button></div>
+    </section>
+
+    <section class="panel" data-p="5">
+      <div class="ph2"><div><small>Step 5 of 5</small><h2>Five-year strategic outlook</h2><p>Adjust ramp-up and retention to see how the program builds, peaks and holds.</p></div></div>
+      <div class="box card">
+        <div class="sliders" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="sl"><div class="top"><label for="peak">Peak enrollment</label><output data-o="peak"></output></div><input type="range" id="peak" min="1" max="3" step="1"><div class="rng"><span>Year 1</span><span>Year 3</span></div></div>
+          <div class="sl"><div class="top"><label for="ramp">Ramp speed</label><output data-o="ramp"></output></div><input type="range" id="ramp" min=".5" max="2" step=".1"><div class="rng"><span>0.5×</span><span>2.0×</span></div></div>
+          <div class="sl"><div class="top"><label for="ret">Retention</label><output data-o="ret"></output></div><input type="range" id="ret" min="50" max="95" step="1"><div class="rng"><span>50%</span><span>95%</span></div></div>
+        </div>
+      </div>
+      <div class="box card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Program trajectory</h3><div class="leg"><span><i style="background:var(--o)"></i>Net profit</span><span><i style="background:var(--k)"></i>Active members</span></div></div>
+        <div class="fig" role="img" aria-label="Net profit and active members by year"><svg id="chart"></svg></div>
+      </div>
+      <div class="box card"><div class="table-scroll"><table><thead><tr><th>Year</th><th class="r">Enrolled</th><th class="r">Active</th><th class="r">Incr. revenue</th><th class="r">Gross profit</th><th class="r">Costs</th><th class="r">Net profit</th><th class="r">ROI</th></tr></thead><tbody id="yrs"></tbody></table></div></div>
+      <div class="navbtns"><button class="btn ghost sm" data-go="4">← Back to analysis</button><button class="btn pri" id="pdf2">Download PDF</button></div>
+    </section>
+
+    <section class="panel" data-p="6">
+      <div class="ph2"><div><small>Outreach</small><h2>Preliminary economic fit assessment</h2><p>Send the model, and ask the buyer to correct the three inputs that change it most.</p></div></div>
+      <div class="box card"><h3>The three inputs to correct</h3><div id="sens"></div></div>
+      <div class="box card copy"><h3>Email</h3><pre id="email"></pre><button class="btn ghost sm" data-copy="email">Copy email</button></div>
+      <div class="box card copy"><h3>LinkedIn message</h3><pre id="li"></pre><button class="btn ghost sm" data-copy="li">Copy message</button></div>
+    </section>
+  </div>
+
+  <aside class="side">
+    <div class="ladder ladderbox">
+      <h3>Reasonableness Ladder™</h3>
+      <p>Tick each rung as the buyer approves it. Ask: “Want to test a more conservative number?”</p>
+      <input id="approver" placeholder="Approved by (name, title)">
+      <div class="prog"><i id="progbar" style="width:0"></i></div><div class="progt" id="progt"></div>
+      <div class="list" id="rungs"></div>
+      <div class="q">“What number are you comfortable using?”</div>
+    </div>
+    <div class="ladder est">
+      <h3>Preliminary model</h3>
+      <p>Every input is an estimate from public numbers, to be corrected by the buyer. Step 6 drafts the outreach.</p>
+      <button class="btn pri sm" data-go="6" style="width:100%">Open outreach →</button>
+    </div>
+  </aside>
+</div>
+<p class="powered">Powered by <a href="https://roimodeling.com" style="color:var(--o);font-weight:700">roimodeling.com</a></p>
+
+<div class="live"><div class="wrap">
+  <div class="hidem"><small>Customers</small><b data-o="N"></b></div>
+  <div><small>Gross profit / yr</small><b data-o="P"></b></div>
+  <div><small>ROI</small><b data-o="roi"></b></div>
+  <div class="hidem"><small>Payback</small><b data-o="payback"></b></div>
+  <div class="go"><span class="vpill" id="vpill" data-o="verdict"></span><button class="btn pri sm" id="next">Next →</button></div>
+</div></div>
+
+<div id="report"></div>
+
+<footer class="foot"><div class="wrap"><img src="assets/logo-dark.svg" alt="roimodeling.com"><span>© <span id="yr">2026</span> ROI Modeling · A <a href="https://prestigewebexperts.com">Prestige Web Experts</a> company</span><span style="font-size:13px">Illustrative estimates, not a guarantee of results or financial advice.</span></div></footer>
+
+<script src="assets/engine.js"></script>
+<script src="assets/glass.js"></script>
+<script src="assets/calc.js"></script>
+</body>
+</html>
